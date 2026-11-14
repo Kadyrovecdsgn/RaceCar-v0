@@ -1,11 +1,9 @@
-# %%
 import time
 import numpy as np
 import gymnasium as gym
 from gymnasium import spaces
 
 
-# %%
 class RaceCarEnv(gym.Env):
     """
     RaceCar-v0 — 2D аркадная гонка в духе Road Fighter / Spy Hunter.
@@ -64,7 +62,6 @@ class RaceCarEnv(gym.Env):
         obs_dim = 3 + 2 * view_ahead * n_lanes
         self.observation_space = spaces.Box(0.0, 1.0, shape=(obs_dim,), dtype=np.float32)
 
-    # ---------------------------------------------------------------- сложность
     def _difficulty(self, dist):
         """Уровень сложности по пройденному расстоянию."""
         return min(int(dist // self.level_length), self.MAX_LEVEL)
@@ -89,7 +86,6 @@ class RaceCarEnv(gym.Env):
     def _fuel_burn(self, speed, lvl):   # расход за тик
         return (0.1 + 0.1 * speed) * (1.0 + 0.03 * lvl)
 
-    # ---------------------------------------------------------------- генерация
     def _spawn_rows(self):
         """Достраивает трассу вперёд за горизонт видимости."""
         n = self.n_lanes
@@ -144,7 +140,6 @@ class RaceCarEnv(gym.Env):
                 if cand:
                     o["lane"] = int(self.np_random.choice(cand))
 
-    # ---------------------------------------------------------------- Gym API
     def reset(self, seed=None, options=None):
         super().reset(seed=seed)
         self.car_lane = self.n_lanes // 2
@@ -183,7 +178,7 @@ class RaceCarEnv(gym.Env):
             self.speed = max(self._min_speed(lvl), self.speed - 1)
             reward -= 0.5
 
-        # 2) мир движется навстречу; проверка столкновений «по отрезку» (без туннелирования)
+        # 2) мир движется навстречу, проверка столкновений «по отрезку» (без туннелирования)
         v = self.speed
         self.distance += v
         self._gen_y -= v
@@ -229,7 +224,7 @@ class RaceCarEnv(gym.Env):
         truncated = (not terminated) and self.t >= self.max_episode_steps
         return self._get_obs(), float(reward), terminated, truncated, self._info()
 
-    # ---------------------------------------------------------------- наблюдение
+    # наблюдение
     def _grids(self):
         H, L = self.view_ahead, self.n_lanes
         g_obs, g_fuel = np.zeros((H, L), np.float32), np.zeros((H, L), np.float32)
@@ -256,7 +251,7 @@ class RaceCarEnv(gym.Env):
         return {"distance": self.distance, "level": self._difficulty(self.distance),
                 "speed": self.speed, "fuel": round(self.fuel, 1), "reason": self._reason}
 
-    # ---------------------------------------------------------------- рендер
+    # рендер
     def render(self):
         """ASCII/emoji-кадр. На рендере видны типы препятствий: 🚧 статичное, 🚕 перестраивающееся
         (агент это различие НЕ наблюдает)."""
@@ -283,7 +278,6 @@ if "RaceCar-v0" not in gym.registry:
     gym.register(id="RaceCar-v0", entry_point=RaceCarEnv)
 
 
-# %%
 def heuristic_policy(env, obs, target_speed=3):
     """
     Простой «эксперт» для сравнения: планирование по видимой сетке (динамическое программирование
